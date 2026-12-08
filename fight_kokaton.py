@@ -220,7 +220,7 @@ def main():
         screen.blit(bg_img, [0, 0])
         for bomb in bombs:
             # こうかとんと爆弾の衝突判定（ゲームオーバー）
-            if bird.rct.colliderect(bomb.rct):
+            if bird.rct.colliderect(bomb.rct) and tmr >= 500:
                 bird.change_img(8, screen)
                 fonto = pg.font.Font(None, 80)
                 txt = fonto.render("GAME OVER", True, (255, 0, 0))
