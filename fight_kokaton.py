@@ -271,9 +271,9 @@ def main():
         multibeam = [beam for beam in multibeam if check_bound(beam.rct) == (True, True)]
         score.update(screen)  # 演習1スコアを画面に表示
         invincible_timer.update(screen, tmr)  # 追加機能2無敵状態の残り秒数を表示
-        explosion = [exp for exp in explosion if exp.life > 0]  # 演習3終わった爆発を除外
-        for exp in explosion:
-            exp.update(screen)  # 演習3爆発エフェクトを更新
+        explosion = [explosions for explosions in explosion if explosions.life > 0]  # 演習3終わった爆発を除外
+        for explosion in explosion:
+            explosion.update(screen)  # 演習3爆発エフェクトを更新
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
         for beam in multibeam:
