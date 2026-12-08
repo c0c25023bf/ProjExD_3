@@ -161,6 +161,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]  # 複数の爆弾を生成
     beam = None  # ゲーム初期化時にはビームは存在しない
     score = Score() #演習1
+    multibeam = []  # 演習2複数のビームを管理するリスト
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -169,7 +170,7 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)
+                multibeam.append(Beam(bird))
         screen.blit(bg_img, [0, 0])
         for bomb in bombs:
             # こうかとんと爆弾の衝突判定（ゲームオーバー）
@@ -183,18 +184,23 @@ def main():
                 return
         for i, bomb in enumerate(bombs):
             # ビームと爆弾の衝突判定
-            if beam is not None and beam.rct.colliderect(bomb.rct):
-                beam = None  # ビームを消す
-                bombs[i] = None  # 爆弾を消す
-                bird.change_img(6, screen)
-                score.score += 1  # 演習1スコアを増加
-        score.update(screen)  # 演習1スコアを画面に表示
+            for j, beam in enumerate(multibeam):
+                if beam is not None and beam.rct.colliderect(bomb.rct):
+                    multibeam[j] = None  # ビームを消す
+                    bombs[i] = None  # 爆弾を消す
+                    bird.change_img(6, screen)
+                    score.score += 1  # 演習1スコアを増加
+                    break  # この爆弾は消えたので次の爆弾へ
         bombs = [bomb for bomb in bombs if bomb is not None]  # Noneの爆弾を除外
+        multibeam = [beam for beam in multibeam if beam is not None]  # Noneのビームを除外
+        # 画面外に出たビームをリストから削除
+        multibeam = [beam for beam in multibeam if check_bound(beam.rct) == (True, True)]
+        score.update(screen)  # 演習1スコアを画面に表示
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:
-            beam.update(screen)  # ビームが存在する場合のみupdateを呼び出す
+        for beam in multibeam:
+            beam.update(screen)  # 残っているビームを移動・描画
         for bomb in bombs:
             bomb.update(screen)  # 爆弾が存在する場合のみupdateを呼び出す
         pg.display.update()
