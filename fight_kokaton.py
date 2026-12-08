@@ -194,6 +194,32 @@ class Explosion:#演習3
         if self.life > 0:
             self.img = self.imgs[self.life // 10 % 2]  # 10フレームごとに切り替え
             screen.blit(self.img, self.rct)
+class InvincibleTimer:  # 追加機能2
+    """
+    無敵状態の残り秒数を画面左上に表示するクラス
+    """
+
+    def __init__(self, tmr):
+        """
+        日本語フォントを設定し，表示位置を画面左上にする
+        引数 tmr：経過フレーム数
+        """
+        self.font = pg.font.SysFont("meiryo", 40)  # 日本語を表示できるフォント
+        self.text = self.font.render(f"無敵状態: {tmr}", True, (0, 0, 0))
+        self.rct = self.text.get_rect()
+        self.rct.topleft = (10, 10)  # 画面左上
+
+    def update(self, screen: pg.Surface, tmr):
+        """
+        無敵時間中（tmr < 500）だけ，残り秒数の文字列Surfaceを生成して画面に転送する
+        引数1 screen：画面Surface
+        引数2 tmr：経過フレーム数
+        """
+        if tmr < 500:
+            sec = (500 - tmr + 49) // 50  # 残りフレーム数を秒に変換（切り上げ）
+            self.text = self.font.render(f"無敵状態: 残り{sec}秒", True, (0, 0, 0))
+            screen.blit(self.text, self.rct)
+
 def main():
     """
     ゲームの初期化とメインループを実行する
@@ -202,6 +228,7 @@ def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")
+    invincible_timer = InvincibleTimer(0)
     bird = Bird((300, 200))
     # bomb = Bomb((255, 0, 0), 10)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]  # 複数の爆弾を生成
@@ -243,6 +270,7 @@ def main():
         # 画面外に出たビームをリストから削除
         multibeam = [beam for beam in multibeam if check_bound(beam.rct) == (True, True)]
         score.update(screen)  # 演習1スコアを画面に表示
+        invincible_timer.update(screen, tmr)  # 追加機能2無敵状態の残り秒数を表示
         explosion = [exp for exp in explosion if exp.life > 0]  # 演習3終わった爆発を除外
         for exp in explosion:
             exp.update(screen)  # 演習3爆発エフェクトを更新
