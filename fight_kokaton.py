@@ -152,6 +152,31 @@ class Score:#演習1
     def update(self, screen: pg.Surface):
         self.text = self.font.render(f"Score: {self.score}", True, (0, 0, 255))
         screen.blit(self.text, self.rct)
+class Explosion:#演習3
+    """
+    爆発エフェクトに関するクラス
+    """
+    def __init__(self, bomb: "Bomb", life: int = 30):
+        """
+        引数1 bomb：爆発した爆弾（Bombインスタンス）
+        引数2 life：爆発の表示時間（フレーム数）
+        """
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [img, pg.transform.flip(img, True, True)]  # 元画像と上下左右反転画像
+        self.img = self.imgs[0]
+        self.rct = self.img.get_rect()
+        self.rct.center = bomb.rct.center
+        self.life = life
+
+    def update(self, screen: pg.Surface):
+        """
+        爆発経過時間lifeを1減らし，正なら画像を交互に切り替えて描画する
+        引数 screen：画面Surface
+        """
+        self.life -= 1
+        if self.life > 0:
+            self.img = self.imgs[self.life // 10 % 2]  # 10フレームごとに切り替え
+            screen.blit(self.img, self.rct)
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -161,6 +186,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]  # 複数の爆弾を生成
     beam = None  # ゲーム初期化時にはビームは存在しない
     score = Score() #演習1
+    explosion = []  # 演習3爆発エフェクトのリスト
     multibeam = []  # 演習2複数のビームを管理するリスト
     clock = pg.time.Clock()
     tmr = 0
@@ -187,6 +213,7 @@ def main():
             for j, beam in enumerate(multibeam):
                 if beam is not None and beam.rct.colliderect(bomb.rct):
                     multibeam[j] = None  # ビームを消す
+                    explosion.append(Explosion(bomb))  # 演習3爆発エフェクトを追加
                     bombs[i] = None  # 爆弾を消す
                     bird.change_img(6, screen)
                     score.score += 1  # 演習1スコアを増加
@@ -196,7 +223,9 @@ def main():
         # 画面外に出たビームをリストから削除
         multibeam = [beam for beam in multibeam if check_bound(beam.rct) == (True, True)]
         score.update(screen)  # 演習1スコアを画面に表示
-
+        explosion = [exp for exp in explosion if exp.life > 0]  # 演習3終わった爆発を除外
+        for exp in explosion:
+            exp.update(screen)  # 演習3爆発エフェクトを更新
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
         for beam in multibeam:
