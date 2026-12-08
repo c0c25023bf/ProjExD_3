@@ -1,3 +1,4 @@
+import math
 import os
 import random
 import sys
@@ -28,7 +29,6 @@ class Bird:
     """
     ゲームキャラクター（こうかとん）に関するクラス
     """
-
     delta = {  # 押下キーと移動量の辞書
         pg.K_UP: (0, -5),
         pg.K_DOWN: (0, +5),
@@ -56,6 +56,7 @@ class Bird:
         self.img = __class__.imgs[(+5, 0)]
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
+        self.dire = (+5, 0)  # こうかとんの向き（初期は右向き）
 
     def change_img(self, num: int, screen: pg.Surface):
         """
@@ -82,6 +83,7 @@ class Bird:
             self.rct.move_ip(-sum_mv[0], -sum_mv[1])
         if not (sum_mv[0] == 0 and sum_mv[1] == 0):
             self.img = __class__.imgs[tuple(sum_mv)]
+            self.dire = tuple(sum_mv)  # 演習4：移動した向きを記録
         screen.blit(self.img, self.rct)
 
 
@@ -95,11 +97,13 @@ class Beam:
         ビーム画像Surfaceを生成する
         引数 bird：ビームを放つこうかとん（Birdインスタンス）
         """
-        self.img = pg.image.load(f"fig/beam.png")
+        dire = bird.dire  # 演習4:こうかとんの向きベクトルを取得
+        self.vx, self.vy = dire  # 演習4:こうかとんが向いている方向に飛ばす
+        angle = math.degrees(math.atan2(-self.vy, self.vx))  # 演習4:向きを角度（度）に変換
+        self.img = pg.transform.rotozoom(pg.image.load(f"fig/beam.png"), angle, 1.0)  # 演習4:向きに合わせて回転
         self.rct = self.img.get_rect()
-        self.rct.centery = bird.rct.centery
-        self.rct.left = bird.rct.right
-        self.vx, self.vy = +5, 0
+        self.rct.centerx = bird.rct.centerx + bird.rct.width*self.vx/5
+        self.rct.centery = bird.rct.centery + bird.rct.height*self.vy/5
 
     def update(self, screen: pg.Surface):
         """
@@ -142,14 +146,26 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 class Score:#演習1
+    """
+    打ち落とした爆弾の数（スコア）を表示するクラス
+    """
+
     def __init__(self):
+        """
+        フォント・文字色・スコアの初期値を設定し，画面左下に表示する文字列Surfaceを生成する
+        """
         self.score = 0
         self.font = pg.font.Font(None, 50)
         self.text = self.font.render(f"Score: {self.score}", True, (0, 0, 255))
         self.img = self.font.render(f"Score: {self.score}", 0, (0, 0, 255))
         self.rct = self.img.get_rect()
         self.rct.center = (100, HEIGHT - 50)
+
     def update(self, screen: pg.Surface):
+        """
+        現在のスコアを表示する文字列Surfaceを生成し，画面に転送する
+        引数 screen：画面Surface
+        """
         self.text = self.font.render(f"Score: {self.score}", True, (0, 0, 255))
         screen.blit(self.text, self.rct)
 class Explosion:#演習3
@@ -158,6 +174,7 @@ class Explosion:#演習3
     """
     def __init__(self, bomb: "Bomb", life: int = 30):
         """
+        爆発画像と上下左右反転画像のSurfaceリストを生成し，爆弾の位置に配置する
         引数1 bomb：爆発した爆弾（Bombインスタンス）
         引数2 life：爆発の表示時間（フレーム数）
         """
@@ -178,13 +195,16 @@ class Explosion:#演習3
             self.img = self.imgs[self.life // 10 % 2]  # 10フレームごとに切り替え
             screen.blit(self.img, self.rct)
 def main():
+    """
+    ゲームの初期化とメインループを実行する
+    こうかとんをキーで操作し，ビームで爆弾を打ち落とす．爆弾に当たるとゲームオーバー
+    """
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     # bomb = Bomb((255, 0, 0), 10)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]  # 複数の爆弾を生成
-    beam = None  # ゲーム初期化時にはビームは存在しない
     score = Score() #演習1
     explosion = []  # 演習3爆発エフェクトのリスト
     multibeam = []  # 演習2複数のビームを管理するリスト
