@@ -157,20 +157,25 @@ def main():
                 # スペースキー押下でBeamクラスのインスタンス生成
                 beam = Beam(bird)            
         screen.blit(bg_img, [0, 0])
-        
-        if bird.rct.colliderect(bomb.rct):
-            # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
-            bird.change_img(8, screen)
-            pg.display.update()
-            time.sleep(1)
-            return
+        if bomb is not None:
+            # こうかとんと爆弾の衝突判定（ゲームオーバー）
+            if bird.rct.colliderect(bomb.rct):
+                bird.change_img(8, screen)
+                pg.display.update()
+                time.sleep(1)
+                return
+
+            # ビームと爆弾の衝突判定
+            if beam is not None and beam.rct.colliderect(bomb.rct):
+                beam = None  # ビームを消す
+                bomb = None  # 爆弾を消す
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
         if beam is not None:
             beam.update(screen)  # ビームが存在する場合のみupdateを呼び出す
-        # beam.update(screen)   
-        bomb.update(screen)
+        if bomb is not None:
+            bomb.update(screen)  # 爆弾が存在する場合のみupdateを呼び出す
         pg.display.update()
         tmr += 1
         clock.tick(50)
