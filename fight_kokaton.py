@@ -141,8 +141,17 @@ class Bomb:
             self.vy *= -1
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
-
-
+class Score:#演習1
+    def __init__(self):
+        self.score = 0
+        self.font = pg.font.Font(None, 50)
+        self.text = self.font.render(f"Score: {self.score}", True, (0, 0, 255))
+        self.img = self.font.render(f"Score: {self.score}", 0, (0, 0, 255))
+        self.rct = self.img.get_rect()
+        self.rct.center = (100, HEIGHT - 50)
+    def update(self, screen: pg.Surface):
+        self.text = self.font.render(f"Score: {self.score}", True, (0, 0, 255))
+        screen.blit(self.text, self.rct)
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -151,6 +160,7 @@ def main():
     # bomb = Bomb((255, 0, 0), 10)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]  # 複数の爆弾を生成
     beam = None  # ゲーム初期化時にはビームは存在しない
+    score = Score() #演習1
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -177,6 +187,8 @@ def main():
                 beam = None  # ビームを消す
                 bombs[i] = None  # 爆弾を消す
                 bird.change_img(6, screen)
+                score.score += 1  # 演習1スコアを増加
+        score.update(screen)  # 演習1スコアを画面に表示
         bombs = [bomb for bomb in bombs if bomb is not None]  # Noneの爆弾を除外
 
         key_lst = pg.key.get_pressed()
