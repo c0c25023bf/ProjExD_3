@@ -154,20 +154,20 @@ class Score:#演習1
         """
         フォント・文字色・スコアの初期値を設定し，画面左下に表示する文字列Surfaceを生成する
         """
-        self.score = 0
-        self.font = pg.font.Font(None, 50)
-        self.text = self.font.render(f"Score: {self.score}", True, (0, 0, 255))
-        self.img = self.font.render(f"Score: {self.score}", 0, (0, 0, 255))
+        self.score = 0  # スコアの初期値
+        self.font = pg.font.Font(None, 50)  # デフォルトフォント，サイズ50
+        self.text = self.font.render(f"Score: {self.score}", True, (0, 0, 255))  # 青色の文字Surface
+        self.img = self.font.render(f"Score: {self.score}", 0, (0, 0, 255))  # Rect取得用のSurface
         self.rct = self.img.get_rect()
-        self.rct.center = (100, HEIGHT - 50)
+        self.rct.center = (100, HEIGHT - 50)  # 画面左下に配置
 
     def update(self, screen: pg.Surface):
         """
         現在のスコアを表示する文字列Surfaceを生成し，画面に転送する
         引数 screen：画面Surface
         """
-        self.text = self.font.render(f"Score: {self.score}", True, (0, 0, 255))
-        screen.blit(self.text, self.rct)
+        self.text = self.font.render(f"Score: {self.score}", True, (0, 0, 255))  # 最新スコアで文字Surfaceを作り直す
+        screen.blit(self.text, self.rct)  # 画面に描画
 class Explosion:#演習3
     """
     爆発エフェクトに関するクラス
